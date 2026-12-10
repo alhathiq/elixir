@@ -14,10 +14,12 @@
   var state = {
     lang: "en",
     eventFilter: "all",
-    memberFilter: "all",
+    memberQuery: "",
+    rosterExpanded: false,
     cms: FALLBACK,
     urlInfo: Logic.parseMemberUrl(window.location.search, window.location.hash),
     mountedPortraits: [],
+    mountedRosterPortraits: [],
     qrPortraitController: null,
     activeTelegramPost: "",
     activeLightboxEvent: null
@@ -614,19 +616,105 @@
     });
   }
 
-  function updateMemberCounts(members) {
-    var counts = { all: members.length, founder: 0, member: 0 };
-    members.forEach(function (m) {
-      var cat = Logic.normalizeMatchStr(m && m.category);
-      if (cat === "founder") {
-        counts.founder++;
-      } else if (cat === "member" || cat === "board") {
-        counts.member++;
-      }
+  function renderMemberLookup() {
+    state.mountedRosterPortraits.forEach(function (ctrl) {
+      ctrl.destroy();
     });
-    Object.keys(counts).forEach(function (key) {
-      var el = document.querySelector('[data-count-for="' + key + '"]');
-      if (el) el.textContent = String(counts[key]);
+    state.mountedRosterPortraits = [];
+
+    var members = state.cms.members || [];
+    var countCopy = document.getElementById("lookup-count-copy");
+    var toggleBtn = document.getElementById("toggle-roster-btn");
+    var wrap = document.getElementById("roster-results-wrap");
+    var grid = document.getElementById("roster-results-grid");
+    if (!countCopy || !toggleBtn || !wrap || !grid) return;
+
+    var total = members.length;
+    countCopy.textContent =
+      state.lang === "ar"
+        ? total + " عضو مسجل — ابحث بالاسم لفتح البطاقة الرقمية أو تصفح القائمة."
+        : total + " registered members — search by name to open a pass or browse the roster.";
+
+    var hasQuery = Logic.normalizeMatchStr(state.memberQuery).length > 0;
+    var isVisible = hasQuery || state.rosterExpanded;
+
+    toggleBtn.setAttribute("aria-expanded", state.rosterExpanded ? "true" : "false");
+    toggleBtn.textContent = state.rosterExpanded
+      ? state.lang === "ar"
+        ? "إخفاء القائمة"
+        : "Hide Roster"
+      : state.lang === "ar"
+      ? "تصفح القائمة (" + total + ")"
+      : "Browse Roster (" + total + ")";
+
+    wrap.hidden = !isVisible;
+    while (grid.firstChild) grid.removeChild(grid.firstChild);
+
+    if (!isVisible) return;
+
+    var matches = hasQuery ? Logic.searchMembers(members, state.memberQuery) : members;
+    if (matches.length === 0) {
+      var empty = document.createElement("p");
+      empty.className = "roster-empty";
+      empty.textContent =
+        state.lang === "ar"
+          ? "لم يتم العثور على أي عضو مطابق لـ \"" + state.memberQuery.trim() + "\"."
+          : "No member matched \"" + state.memberQuery.trim() + "\".";
+      grid.appendChild(empty);
+      return;
+    }
+
+    matches.forEach(function (m) {
+      var row = document.createElement("article");
+      row.className = "roster-row";
+
+      var frame = document.createElement("div");
+      frame.className = "roster-avatar-frame";
+
+      var canvas = document.createElement("canvas");
+      canvas.tabIndex = 0;
+      var mName = localized(m, "name") || "ELIXIR Member";
+      canvas.setAttribute(
+        "aria-label",
+        (state.lang === "ar" ? "صورة بيكسل لـ " : "Pixel portrait of ") + mName
+      );
+      frame.appendChild(canvas);
+
+      var info = document.createElement("div");
+      info.className = "roster-info";
+
+      var nameEl = document.createElement("h4");
+      nameEl.className = "roster-name";
+      nameEl.textContent = mName;
+
+      var roleText =
+        localized(m, "role") || (state.lang === "ar" ? "عضو في النادي" : "Club Member");
+      var metaEl = document.createElement("p");
+      metaEl.className = "roster-meta";
+      metaEl.textContent = m.year ? roleText + " · " + m.year : roleText;
+
+      info.appendChild(nameEl);
+      info.appendChild(metaEl);
+
+      var badgeHref =
+        "?name=" +
+        encodeURIComponent(m.slug || m.name_en || m.name_ar || "") +
+        "&lang=" +
+        state.lang;
+      var badgeLink = document.createElement("a");
+      badgeLink.className = "roster-pass-link";
+      badgeLink.href = badgeHref;
+      badgeLink.textContent = state.lang === "ar" ? "عرض البطاقة" : "Open Pass";
+
+      row.appendChild(frame);
+      row.appendChild(info);
+      row.appendChild(badgeLink);
+      grid.appendChild(row);
+
+      var seed = m.avatar_seed || m.slug || m.name_en || m.name_ar || m.id;
+      var gender = m.gender === "m" || m.gender === "f" ? m.gender : "f";
+      var ctrl = PixelAvatar.mountPortraitCanvas(canvas, seed, gender);
+      if (ctrl) state.mountedRosterPortraits.push(ctrl);
     });
   }
 
@@ -637,24 +725,23 @@
     state.mountedPortraits = [];
 
     var members = state.cms.members || [];
-    updateMemberCounts(members);
-
-    var filtered = Logic.filterMembersByCategory(members, state.memberFilter);
+    var featured = Logic.getFeaturedMembers(members, 4);
     var grid = document.getElementById("people-grid");
     while (grid.firstChild) grid.removeChild(grid.firstChild);
 
-    if (filtered.length === 0) {
+    if (featured.length === 0) {
       var empty = document.createElement("p");
       empty.className = "section-subtitle";
       empty.textContent =
         state.lang === "ar"
-          ? "لا يوجد أعضاء في هذه الفئة حالياً."
-          : "No members listed in this category yet.";
+          ? "سيتم إضافة أعضاء الفريق قريباً."
+          : "Club team profiles coming soon.";
       grid.appendChild(empty);
+      renderMemberLookup();
       return;
     }
 
-    filtered.forEach(function (m) {
+    featured.forEach(function (m) {
       var card = document.createElement("article");
       card.className = "member-card";
 
@@ -707,6 +794,8 @@
       var ctrl = PixelAvatar.mountPortraitCanvas(canvas, seed, gender);
       if (ctrl) state.mountedPortraits.push(ctrl);
     });
+
+    renderMemberLookup();
   }
 
   function renderJoinSection() {
@@ -768,6 +857,11 @@
       if (val !== null) el.textContent = val;
     });
 
+    document.querySelectorAll("[data-i18n-placeholder-en]").forEach(function (el) {
+      var ph = el.getAttribute("data-i18n-placeholder-" + lang);
+      if (ph !== null) el.setAttribute("placeholder", ph);
+    });
+
     var enBtn = document.getElementById("lang-en");
     var arBtn = document.getElementById("lang-ar");
     enBtn.classList.toggle("active", lang === "en");
@@ -814,16 +908,22 @@
       });
     });
 
-    // Member filters
-    document.querySelectorAll("[data-member-filter]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        state.memberFilter = btn.getAttribute("data-member-filter") || "all";
-        document.querySelectorAll("[data-member-filter]").forEach(function (b) {
-          b.setAttribute("aria-pressed", b === btn ? "true" : "false");
-        });
-        renderPeopleDirectory();
+    // Member Pass Lookup & Roster Toggle
+    var searchInput = document.getElementById("member-search-input");
+    if (searchInput) {
+      searchInput.addEventListener("input", function () {
+        state.memberQuery = searchInput.value || "";
+        renderMemberLookup();
       });
-    });
+    }
+
+    var toggleRosterBtn = document.getElementById("toggle-roster-btn");
+    if (toggleRosterBtn) {
+      toggleRosterBtn.addEventListener("click", function () {
+        state.rosterExpanded = !state.rosterExpanded;
+        renderMemberLookup();
+      });
+    }
 
     // Badge print & copy link
     document.getElementById("print-badge-btn").addEventListener("click", function () {
