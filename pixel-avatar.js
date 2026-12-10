@@ -1,7 +1,7 @@
 /**
- * ELIXIR (إكسير) — Deterministic 32×32 Pixel-Art Avatar Engine
- * Generates distinct male ('m') and female ('f') silhouettes with pharmacy lab-coat
- * collars, hair/hijab variations, and optional glasses strictly using ELIXIR's 5 brand colors + white.
+ * ELIXIR (إكسير) — Hand-Crafted 32×32 Editorial Pixel-Art Avatar Engine
+ * 12 sculpted bust archetypes (6 female, 6 male) with high-contrast ELIXIR
+ * 5-color palettes (+ crisp paper white), clean eyewear, and hover color wave.
  */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) {
@@ -21,16 +21,467 @@
     paper: "#FFFFFF"
   };
 
-  // Strict ELIXIR 5-color palettes (+ crisp white highlight/collar)
-  // Index 0: Background, 1: Secondary/Skin-Tone Accent, 2: Dark Outline/Hair/Eyes, 3: Highlight/Lab Coat
+  // High-contrast poster palettes strictly using ELIXIR's 5 brand colors + crisp white.
+  // Indices: [0: bg, 1: skin, 2: hair/hijab, 3: highlight/collar, 4: coat/accent, 5: featureInk, 6: hoverBg]
   var PALETTES = [
-    ["#0B4364", "#F79E1B", "#1B421E", "#FFFFFF"], // Teal-Navy bg + Amber face + Forest hair/eyes + White coat
-    ["#1C8A3D", "#F79E1B", "#0B4364", "#FFFFFF"], // Emerald bg + Amber face + Navy hair/eyes + White coat
-    ["#F37321", "#F79E1B", "#1B421E", "#FFFFFF"], // Burnt Orange bg + Amber face + Forest hair + White coat
-    ["#1B421E", "#F37321", "#0B4364", "#FFFFFF"], // Forest bg + Orange accent + Navy hair + White coat
-    ["#0B4364", "#1C8A3D", "#1B421E", "#FFFFFF"], // Navy bg + Emerald accent + Forest hair + White coat
-    ["#F79E1B", "#1C8A3D", "#0B4364", "#FFFFFF"]  // Amber bg + Emerald accent + Navy hair + White coat
+    // 0: Emerald poster · Amber skin · Deep Navy hair · White shirt · Orange coat
+    ["#1C8A3D", "#F79E1B", "#0B4364", "#FFFFFF", "#F37321", "#1B421E", "#F37321"],
+    // 1: Burnt Orange poster · Amber skin · Deep Forest hair · White shirt · Deep Navy coat
+    ["#F37321", "#F79E1B", "#1B421E", "#FFFFFF", "#0B4364", "#1B421E", "#1C8A3D"],
+    // 2: Warm Amber poster · Burnt Orange skin · Deep Forest hair · White collar · Deep Navy coat
+    ["#F79E1B", "#F37321", "#1B421E", "#FFFFFF", "#0B4364", "#1B421E", "#1C8A3D"],
+    // 3: Deep Teal-Navy poster · Warm Amber skin · Crisp White hijab/hair · Emerald shirt · Burnt Orange coat
+    ["#0B4364", "#F79E1B", "#FFFFFF", "#F37321", "#1C8A3D", "#1B421E", "#1B421E"],
+    // 4: Emerald poster · Burnt Orange skin · Deep Navy hair · White collar · Warm Amber coat
+    ["#1C8A3D", "#F37321", "#0B4364", "#FFFFFF", "#F79E1B", "#1B421E", "#0B4364"],
+    // 5: Deep Forest poster · Warm Amber skin · Burnt Orange hair · White shirt · Deep Navy coat
+    ["#1B421E", "#F79E1B", "#F37321", "#FFFFFF", "#0B4364", "#1B421E", "#0B4364"]
   ];
+
+  // 12 sculpted 32x32 pixel-art busts (2px floating frame margin around bust):
+  // '.' = 0 (bg), 'S' = 1 (skin), 'H' = 2 (hair/hijab),
+  // 'W' = 3 (highlight/collar), 'A' = 4 (coat/accent), 'E' = 5 (eye/brow/mouth ink)
+  // Face center line sits strictly between cols 15 & 16 (face 10..21 = 12px, eyes 12..13 & 18..19).
+  var FEMALE_TEMPLATES = [
+    // F0: Graceful Framed Hijab + Clean Oval Jaw + Tailored V-Collar Coat
+    [
+      "................................",
+      "................................",
+      "................................",
+      "............HHHHHHHH............",
+      "..........HHHHHHHHHHHH..........",
+      ".........HHHHHHHHHHHHHH.........",
+      "........HHHHHHHWWWHHHHHH........",
+      "........HHHHHSSSSSSHHHHH........",
+      ".......HHHHSSSSSSSSSSHHHH.......",
+      ".......HHHHSSEESSSSEESHHH.......",
+      ".......HHHHSSSSSSSSSSSHHH.......",
+      ".......HHHHSSEESSSSEESHHH.......",
+      ".......HHHHSSEWSSSSEWSHHH.......",
+      ".......HHHHSSSSSESSSSSHHH.......",
+      "........HHHSSSSSSSSSSHHH........",
+      "........HHHHSSSEESSSHHHH........",
+      ".........HHHHSSSSSSHHHH.........",
+      "........HHHHHHSSSSHHHHHH........",
+      ".......HHHHHHHHHHHHHHHHHH.......",
+      "......HHHHHHHHHHHHHHHHHHHH......",
+      "......HHHHHHHHWWWWHHHHHHHH......",
+      ".....AAAAAAHHHWWWWHHHAAAAAA.....",
+      ".....AAAAAAAWHWWWWHWAAAAAAA.....",
+      "....AAAAAAAAAWWWWWAAAAAAAAA.....",
+      "....AAAAAAAAAASWWWSAAAAAAAAA....",
+      "....AAAAAWAAAAASWSAAAAAAAAAA....",
+      "....AAAAAAAAAAAAAAAAAAAAAAAA....",
+      "....AAAAAAAAAAAAAAAAAAAAAAAA....",
+      "....AAAAAAAAAAAAAAAAAAAAAAAA....",
+      "....AAAAAAAAAAAAAAAAAAAAAAAA....",
+      "................................",
+      "................................"
+    ],
+    // F1: 3/4 Angle Side-Swept Long Hair (Editorial Profile)
+    [
+      "................................",
+      "................................",
+      "................................",
+      ".............HHHHHHHH...........",
+      "...........HHHHHHHHHHHH.........",
+      "..........HHHHHHHHHHHHHH........",
+      ".........HHHHHHHHHHHHHHHH.......",
+      ".........HHHHHWWSSSHHHHHH.......",
+      ".........HHHHSSSSSSSSSHHH.......",
+      ".........HHHSSSEESSSSEHHH.......",
+      "........HHHHSSSSSSSSSSSHH.......",
+      "........HHHHSSSEESSSSEESH.......",
+      "........HHHHSSSEWSSSSEWSH.......",
+      "........HHHHSSSSSSESSSSSH.......",
+      "........HHHHSSSSSSSEESSSH.......",
+      "........HHHHHSSSSSSSSSSH........",
+      "........HHHHHSSSEEEESSSH........",
+      "........HHHHHHHSSSSSSS..........",
+      "........HHHHHHHSSSSSS...........",
+      ".......HHHHHHHHSSSSS............",
+      ".......HHHHHHHSSSSSS............",
+      ".......HHHHHHSSWWWSSS...........",
+      "......HHHHHHHAAWWWAAAA..........",
+      ".....HHHHHHHAAAAWWAAAAA.........",
+      "....HHHHHHHHAAAAWWAAAAAA........",
+      "....HHHHHHHAAAAAAAAAAAAAA.......",
+      "....HHHHHHAAAAAAAAAAAAAAA.......",
+      "....HHHHHHAAAAAWAAAAAAAAA.......",
+      "....HHHHHHAAAAAAAAAAAAAAA.......",
+      ".....HHHHAAAAAAAAAAAAAAAA.......",
+      "................................",
+      "................................"
+    ],
+    // F2: High Top Bun + Hoop Earrings + Open Collar
+    [
+      "................................",
+      ".............HHHHHH.............",
+      "............HHHHHHHH............",
+      "............HHHHHHHH............",
+      ".............WWWWWW.............",
+      "...........HHHHHHHHHH...........",
+      "..........HHHHHHHHHHHH..........",
+      ".........HHHHHHHHHHHHHH.........",
+      "........HHHHSSSSSSSSHHHH........",
+      "........HHSSEESSSSEESSHH........",
+      "........HHSSSSSSSSSSSSHH........",
+      "........HHSSEESSSSEESSHH........",
+      "........HHSSEWSSSSEWSSHH........",
+      ".......SHHHSSSSSESSSSSSHS.......",
+      ".......SHHHSSSSSEESSSSHHS.......",
+      ".......W.HHSSSSSSSSSSSH.W.......",
+      ".......W.HHHSSEEEESSHHH.W.......",
+      "........W....SSSSSS....W........",
+      ".............SSSSSS.............",
+      "..............SSSS..............",
+      "..............SSSS..............",
+      "............WWSSSSWW............",
+      "..........AAAWSSSSWAAA..........",
+      "........AAAAAWSSSSWAAAAA........",
+      ".......AAAAAAAWSSWAAAAAAA.......",
+      "......AAAAAAAAAWWAAAAAAAAA......",
+      ".....AAAAAAAAAAWWAAAAAAAAAA.....",
+      ".....AAAAAWAAAAWWAAAAAAAAAA.....",
+      "....AAAAAAAAAAAAAAAAAAAAAAAA....",
+      "....AAAAAAAAAAAAAAAAAAAAAAAA....",
+      "................................",
+      "................................"
+    ],
+    // F3: Parted Wavy Bob + Hair Shine Streak + Tailored Blazer
+    [
+      "................................",
+      "................................",
+      "................................",
+      "...........HHHHHHHHHH...........",
+      ".........HHHHHHHHHHHHHH.........",
+      "........HHHHWWWHHHHHHHHH........",
+      ".......HHHHHHHHHHHHHHHHHH.......",
+      ".......HHHHSSSSSSSSSSHHHH.......",
+      ".......HHHSSSSSSSSSSSSHHH.......",
+      ".......HHHSSEESSSSEESSHHH.......",
+      ".......HHHSSSSSSSSSSSSHHH.......",
+      ".......HHHSSEESSSSEESSHHH.......",
+      ".......HHHSSEWSSSSEWSSHHH.......",
+      ".......HHHSSSSSESSSSSSHHH.......",
+      ".......HHHSSSSSEESSSSSHHH.......",
+      ".......HHHHSSSSSSSSSSHHHH.......",
+      ".......HHHHHSSEEEESSSHHHH.......",
+      ".......HHHHHHSSSSSSHHHHHH.......",
+      ".......HHHHHHSSSSSSHHHHHH.......",
+      "........HHHHHSSSSSSHHHHH........",
+      "........HHHHWWSSSSWWHHHH........",
+      "........HHHAAWSSSSWAAHHH........",
+      ".......AAAAAWWSSSSWWAAAAA.......",
+      "......AAAAAAAWSSSSWAAAAAAA......",
+      ".....AAAAAAAAAWSSWAAAAAAAAA.....",
+      ".....AAAAAAAAAAWWAAAAAAAAAA.....",
+      "....AAAAAAAAAAAWWAAAAAAAAAAA....",
+      "....AAAAAAWAAAAWWAAAAAAAAAAA....",
+      "....AAAAAAAAAAAAAAAAAAAAAAAA....",
+      "....AAAAAAAAAAAAAAAAAAAAAAAA....",
+      "................................",
+      "................................"
+    ],
+    // F4: 3/4 Angle Soft Draped Hijab + Clean Side Sweep + Tailored Blazer
+    [
+      "................................",
+      "................................",
+      "................................",
+      ".............HHHHHHHH...........",
+      "...........HHHHHHHHHHHH.........",
+      "..........HHHHHHHHHHHHHH........",
+      ".........HHHHHHHWWSHHHHHH.......",
+      ".........HHHHHSSSSSSSHHHH.......",
+      ".........HHHHSSSSSSSSSHHH.......",
+      ".........HHHSSSEESSSSEHHH.......",
+      "........HHHHSSSSSSSSSSSSH.......",
+      "........HHHHSSSEESSSSEESH.......",
+      "........HHHHSSSEWSSSSEWSH.......",
+      "........HHHHSSSSSSESSSSSH.......",
+      "........HHHHHSSSSSSSSSSH........",
+      "........HHHHHHSSSEESSSH.........",
+      "........HHHHHHHSSSSSSS..........",
+      "........HHHHHHHHSSSSS...........",
+      ".......HHHHHHHHHHHHHHHH.........",
+      "......HHHHHHHHHHHHHHHHHH........",
+      "......HHHHHHHHHHHHHHWWW.........",
+      ".....AAAAAAHHHHHHHHWWAA.........",
+      ".....AAAAAAAAHHHHHWWAAAA........",
+      "....AAAAAAAAAAHHHWWAAAAAA.......",
+      "....AAAAAAAAAAAAWWAAAAAAAA......",
+      "....AAAAAWAAAAAAAAAAAAAAAA......",
+      "....AAAAAAAAAAAAAAAAAAAAAA......",
+      "....AAAAAAAAAAAAAAAAAAAAAA......",
+      "....AAAAAAAAAAAAAAAAAAAAAA......",
+      "....AAAAAAAAAAAAAAAAAAAAAA......",
+      "................................",
+      "................................"
+    ],
+    // F5: Lush Textured Afro + Stud Earrings + Crisp Collar
+    [
+      "................................",
+      "................................",
+      ".........HHHHHHHHHHHHHH.........",
+      ".......HHHHHHHHHHHHHHHHHH.......",
+      "......HHHHHHHHHHHHHHHHHHHH......",
+      ".....HHHHHHHHHHHHHHHHHHHHHH.....",
+      ".....HHHHHHHHHHHHHHHHHHHHHH.....",
+      "....HHHHHHHSSSSSSSSSSHHHHHHH....",
+      "....HHHHHHSSSSSSSSSSSSHHHHHH....",
+      "....HHHHHHSSEESSSSEESSHHHHHH....",
+      "....HHHHHHSSSSSSSSSSSSHHHHHH....",
+      "....HHHHHHSSEESSSSEESSHHHHHH....",
+      "....HHHHHHSSEWSSSSEWSSHHHHHH....",
+      "....HHHHSHSSSSSESSSSSSHSHHHH....",
+      ".....HHHWHSSSSSEESSSSSWHHHH.....",
+      ".....HHHHHSSSSSSSSSSSSHHHHH.....",
+      "......HHHHHSSEEEESSSSHHHH.......",
+      ".......HHHHHHSSSSSSSHHHH........",
+      "............SSSSSS..............",
+      "............SSSSSS..............",
+      "..........WWWWSSWWWW............",
+      "........AAAAWWSSWWAAAA..........",
+      ".......AAAAAAWSSWAAAAAA.........",
+      "......AAAAAAAAWWAAAAAAAA........",
+      ".....AAAAAAAAAAWWAAAAAAAAA......",
+      ".....AAAAAAAAAAWWAAAAAAAAA......",
+      "....AAAAAAWAAAAWWAAAAAAAAAA.....",
+      "....AAAAAAAAAAAAAAAAAAAAAAAA....",
+      "....AAAAAAAAAAAAAAAAAAAAAAAA....",
+      "....AAAAAAAAAAAAAAAAAAAAAAAA....",
+      "................................",
+      "................................"
+    ]
+  ];
+
+  var MALE_TEMPLATES = [
+    // M0: 3/4 Angle Fade + Trimmed Beard + Open Collar Coat
+    [
+      "................................",
+      "................................",
+      "................................",
+      "...........HHHHHHHHHH...........",
+      ".........HHHHHHHHHHHHHH.........",
+      "........HHHHHHHHHHHHHHHH........",
+      "........HHHHHSSSSSSSSSHH........",
+      "........HHHHSSSSSSSSSSSH........",
+      "........HHHSSSEESSSSEESH........",
+      "........HHHSSSSSSSSSSSSH........",
+      "........HHHSSSEESSSSEESH........",
+      "........HHHSSSEWSSSSEWSH........",
+      "........HHSSSSSSSSSSESSS........",
+      "........HHSSSSSSSSSSEESS........",
+      "........HHHSSSHHHHHHHSSH........",
+      "........HHHHSHHEEEESHHHH........",
+      "........HHHHHHHHHHHHHHHH........",
+      ".........HHHHHHHHHHHHHH.........",
+      "..........HHHHHHHHHHHH..........",
+      "...........SSSSSSSHHH...........",
+      "..........WWSSSSSSWW............",
+      "........AAAWSSSSSSWAAA..........",
+      ".......AAAAWWSSSSWWAAAA.........",
+      "......AAAAAAWWSSWWAAAAAA........",
+      ".....AAAAAAAAWWWWAAAAAAAA.......",
+      ".....AAAAAAAAAWWAAAAAAAAA.......",
+      "....AAAAAAWAAAWWAAAAAAAAAA......",
+      "....AAAAAAAAAAAAAAAAAAAAAA......",
+      "....AAAAAAAAAAAAAAAAAAAAAA......",
+      "....AAAAAAAAAAAAAAAAAAAAAA......",
+      "................................",
+      "................................"
+    ],
+    // M1: Center-Parted Textured Hair + Sharp Jawline + High Collar
+    [
+      "................................",
+      "................................",
+      "................................",
+      "..........HHHHHHHHHHHH..........",
+      "........HHHHHHHHHHHHHHHH........",
+      ".......HHHHHHHHSSHHHHHHHH.......",
+      ".......HHHHHHSSSSSSHHHHHH.......",
+      ".......HHHSSSSSSSSSSSSHHH.......",
+      ".......HHHSSSSSSSSSSSSHHH.......",
+      ".......HHHSSEESSSSEESSHHH.......",
+      ".......HHHSSSSSSSSSSSSHHH.......",
+      ".......HHHSSEESSSSEESSHHH.......",
+      ".......HHHSSEWSSSSEWSSHHH.......",
+      "......SHHHSSSSSESSSSSSHHHS......",
+      "......SHHHSSSSSEESSSSSHHHS......",
+      ".......HHHSSSSSSSSSSSSHHH.......",
+      "........HHSSEEEESSSSSSHH........",
+      ".........HHHSSSSSSSSHHH.........",
+      "............SSSSSS..............",
+      "............SSSSSS..............",
+      "..........WWWWSSWWWW............",
+      "........AAAWWWSSWWWAAA..........",
+      ".......AAAAAWWSSWWAAAAA.........",
+      "......AAAAAAAWSSWAAAAAAA........",
+      ".....AAAAAAAAAWWAAAAAAAAA.......",
+      ".....AAAAAAAAAAWWAAAAAAAAA......",
+      "....AAAAAAWAAAAWWAAAAAAAAAA.....",
+      "....AAAAAAAAAAAAAAAAAAAAAAAA....",
+      "....AAAAAAAAAAAAAAAAAAAAAAAA....",
+      "....AAAAAAAAAAAAAAAAAAAAAAAA....",
+      "................................",
+      "................................"
+    ],
+    // M2: Curly Top Volume + Crisp Collar + Lapel Pin
+    [
+      "................................",
+      "................................",
+      "...........HHHHHHHHHH...........",
+      ".........HHHHHHHHHHHHHH.........",
+      "........HHHHHHHHHHHHHHHH........",
+      ".......HHHHHHHHHHHHHHHHHH.......",
+      ".......HHHHHHWWWHHHHHHHHH.......",
+      ".......HHHSSSSSSSSSSSSHHH.......",
+      ".......HHHSSSSSSSSSSSSHHH.......",
+      ".......HHHSSEESSSSEESSHHH.......",
+      ".......HHHSSSSSSSSSSSSHHH.......",
+      ".......HHHSSEESSSSEESSHHH.......",
+      ".......HHHSSEWSSSSEWSSHHH.......",
+      "......SHHHSSSSSESSSSSSHHHS......",
+      "......SHHHSSSSSEESSSSSHHHS......",
+      ".......HHHSSSSSSSSSSSSHHH.......",
+      "........HHSSEEEESSSSSSHH........",
+      ".........HHHSSSSSSSSHHH.........",
+      "............SSSSSS..............",
+      "...........WWSSSSWW.............",
+      "..........AAWWSSWWAA............",
+      "........AAAAAWSSWAAAAA..........",
+      ".......AAAAAAAWWAAAAAAA.........",
+      "......AAAAAAAAWWAAAAAAAA........",
+      ".....AAAAAAAAAAWWAAAAAAAAA......",
+      ".....AAAAAAAAAAWWAAAAAAAAA......",
+      "....AAAAAAWAAAAWWAAAAAAAAAA.....",
+      "....AAAAAAAAAAAAAAAAAAAAAAAA....",
+      "....AAAAAAAAAAAAAAAAAAAAAAAA....",
+      "....AAAAAAAAAAAAAAAAAAAAAAAA....",
+      "................................",
+      "................................"
+    ],
+    // M3: Neat Side-Part + Clean Shaven + Lab Blazer
+    [
+      "................................",
+      "................................",
+      "................................",
+      "..........HHHHHHHHHHHH..........",
+      ".........HHHHHHHHHHHHHH.........",
+      "........HHHHHHHHHHHHHHHH........",
+      "........HHHHHHSSSSSSSSHH........",
+      "........HHHHSSSSSSSSSSSH........",
+      "........HHHSSSSSSSSSSSSHH.......",
+      "........HHHSSEESSSSEESHHH.......",
+      "........HHHSSSSSSSSSSSSHH.......",
+      "........HHHSSEESSSSEESHHH.......",
+      "........HHHSSEWSSSSEWSHHH.......",
+      ".......SHHHSSSSSESSSSSSHS.......",
+      ".......SHHHSSSSSEESSSSSHS.......",
+      "........HHHSSSSSSSSSSSSHH.......",
+      ".........HHSSEEEESSSSSSH........",
+      "..........HHHSSSSSSSSHH.........",
+      "............SSSSSS..............",
+      "............SSSSSS..............",
+      "..........WWSSSSSSWW............",
+      "........AAAWWWSSWWWAAA..........",
+      ".......AAAAAWWSSWWAAAAA.........",
+      "......AAAAAAAWSSWAAAAAAA........",
+      ".....AAAAAAAAAWWAAAAAAAAA.......",
+      ".....AAAAAAAAAAWWAAAAAAAAA......",
+      "....AAAAAAWAAAAWWAAAAAAAAAA.....",
+      "....AAAAAAAAAAAAAAAAAAAAAAAA....",
+      "....AAAAAAAAAAAAAAAAAAAAAAAA....",
+      "....AAAAAAAAAAAAAAAAAAAAAAAA....",
+      "................................",
+      "................................"
+    ],
+    // M4: Tight Buzz Cut + Mustache & Goatee + Medical Scrubs
+    [
+      "................................",
+      "................................",
+      "................................",
+      "................................",
+      "...........HHHHHHHHHH...........",
+      "..........HHHHHHHHHHHH..........",
+      ".........HHHHHHHHHHHHHH.........",
+      "........HHHSSSSSSSSSSHHH........",
+      "........HHHSSSSSSSSSSHHH........",
+      "........HHHSSEESSSSEESHH........",
+      "........HHHSSSSSSSSSSSHH........",
+      "........HHHSSEESSSSEESHH........",
+      "........HHHSSEWSSSSEWSHH........",
+      ".......SHHHSSSSSESSSSSSHS.......",
+      ".......SHHHSSSSSEESSSSSHS.......",
+      "........HHHSSSHHHHHHHSHH........",
+      "........HHHSHEEEESSSSSHH........",
+      ".........HHHSSSHHHHSSSH.........",
+      "...........SSSSHHHHSSS..........",
+      "............SSSSSSSS............",
+      "...........WWSSSSSSWW...........",
+      ".........AAAAWWSSWWAAAA.........",
+      ".......AAAAAAAWWAAAAAAAA........",
+      "......AAAAAAAAWWAAAAAAAAA.......",
+      ".....AAAAAAAAAAWWAAAAAAAAAA.....",
+      ".....AAAAAAAAAAWWAAAAAAAAAA.....",
+      "....AAAAAAWAAAAWWAAAAAAAAAAA....",
+      "....AAAAAAAAAAAAAAAAAAAAAAAA....",
+      "....AAAAAAAAAAAAAAAAAAAAAAAA....",
+      "....AAAAAAAAAAAAAAAAAAAAAAAA....",
+      "................................",
+      "................................"
+    ],
+    // M5: Curly Fringe + Broad Shoulders + Open Lab Coat
+    [
+      "................................",
+      "................................",
+      "................................",
+      ".........HHHHHHHHHHHHHH.........",
+      "........HHHHHHHHHHHHHHHH........",
+      ".......HHHHHHHHHHHHHHHHHH.......",
+      ".......HHHSSSSSSSSSSSSHHH.......",
+      ".......HHHSSSHHSSHHSSSHHH.......",
+      ".......HHHSSSSSSSSSSSSHHH.......",
+      ".......HHHSSEESSSSEESSHHH.......",
+      ".......HHHSSSSSSSSSSSSHHH.......",
+      ".......HHHSSEESSSSEESSHHH.......",
+      ".......HHHSSEWSSSSEWSSHHH.......",
+      "......SHHHSSSSSESSSSSSHHHS......",
+      "......SHHHSSSSSEESSSSSHHHS......",
+      ".......HHHSSSSSSSSSSSSHHH.......",
+      "........HHSSEEEESSSSSSHH........",
+      ".........HHHSSSSSSSSHHH.........",
+      "............SSSSSS..............",
+      "............SSSSSS..............",
+      "..........WWSSSSSSWW............",
+      "........AAAWWSSSSWWAAA..........",
+      ".......AAAAAWWSSWWAAAAA.........",
+      "......AAAAAAAWSSWAAAAAAA........",
+      ".....AAAAAAAAAWWAAAAAAAAA.......",
+      ".....AAAAAAAAAAWWAAAAAAAAA......",
+      "....AAAAAAWAAAAWWAAAAAAAAAA.....",
+      "....AAAAAAAAAAAAAAAAAAAAAAAA....",
+      "....AAAAAAAAAAAAAAAAAAAAAAAA....",
+      "....AAAAAAAAAAAAAAAAAAAAAAAA....",
+      "................................",
+      "................................"
+    ]
+  ];
+
+  // Center mouth cleanly at cols 14..17 on M1/M2/M3/M5
+  MALE_TEMPLATES[1][16] = "........HHHSSSEEEESSSSHH........";
+  MALE_TEMPLATES[2][16] = "........HHHSSSEEEESSSSHH........";
+  MALE_TEMPLATES[3][16] = ".........HHSSSEEEESSSSS.........";
+  MALE_TEMPLATES[5][16] = "........HHHSSSEEEESSSSHH........";
+
+  var CHAR_MAP = {
+    ".": 0,
+    "S": 1,
+    "H": 2,
+    "W": 3,
+    "A": 4,
+    "E": 5
+  };
 
   function hashString(str) {
     var s = String(str || "elixir");
@@ -42,233 +493,120 @@
     return h >>> 0;
   }
 
-  function makeRng(seedNum) {
-    var a = seedNum >>> 0;
-    return function () {
-      a |= 0;
-      a = (a + 0x6d2b79f5) | 0;
-      var t = Math.imul(a ^ (a >>> 15), 1 | a);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
+  function mixHash(h) {
+    h ^= h >>> 16;
+    h = Math.imul(h, 0x85ebca6b) >>> 0;
+    h ^= h >>> 13;
+    h = Math.imul(h, 0xc2b2ae35) >>> 0;
+    h ^= h >>> 16;
+    return h >>> 0;
   }
 
-  function createEmptyGrid() {
-    var g = [];
-    for (var y = 0; y < 32; y++) {
-      g.push(new Array(32).fill(0));
+  function drawFrameBox(grid, x0, y0, w, h, pupilDx, frameIdx, skinIdx) {
+    for (var x = x0; x < x0 + w; x++) {
+      grid[y0][x] = frameIdx;
+      grid[y0 + h - 1][x] = frameIdx;
     }
-    return g;
-  }
-
-  function setPixel(grid, x, y, val) {
-    if (x >= 0 && x < 32 && y >= 0 && y < 32) {
-      grid[y][x] = val;
-    }
-  }
-
-  function fillRect(grid, x0, y0, w, h, val) {
-    for (var y = y0; y < y0 + h; y++) {
-      for (var x = x0; x < x0 + w; x++) {
-        setPixel(grid, x, y, val);
+    for (var y = y0 + 1; y < y0 + h - 1; y++) {
+      grid[y][x0] = frameIdx;
+      grid[y][x0 + w - 1] = frameIdx;
+      for (var ix = x0 + 1; ix < x0 + w - 1; ix++) {
+        grid[y][ix] = skinIdx;
       }
     }
+    // Single crisp 1x2 pupil centered inside open skin-toned lens
+    grid[y0 + 1][x0 + pupilDx] = frameIdx;
+    grid[y0 + 2][x0 + pupilDx] = frameIdx;
   }
 
-  function fillEllipse(grid, cx, cy, rx, ry, val) {
-    for (var y = 0; y < 32; y++) {
-      for (var x = 0; x < 32; x++) {
-        var nx = (x - cx) / rx;
-        var ny = (y - cy) / ry;
-        if (nx * nx + ny * ny <= 1) {
-          grid[y][x] = val;
-        }
+  function overlayGlasses(grid, gender, style) {
+    var frameIdx = 5; // E (dark feature ink)
+    var skinIdx = 1;  // S (open clear lens skin)
+
+    if (gender === "f" && (style === 1 || style === 4)) {
+      // 3/4 female templates (F1, F4): eyes at cols 15..16 & 21..22, rows 11..12
+      var topF = 10;
+      // Clear brows & original eye band inside face window so nothing protrudes
+      for (var fx = 12; fx <= 22; fx++) {
+        if (grid[topF - 1][fx] === frameIdx) grid[topF - 1][fx] = skinIdx;
+        if (grid[topF + 1][fx] === frameIdx) grid[topF + 1][fx] = skinIdx;
+        if (grid[topF + 2][fx] === frameIdx) grid[topF + 2][fx] = skinIdx;
       }
+      // Clear row 13 nose tip above row 14 nose so frame never collides with nose
+      if (grid[13][18] === frameIdx) grid[13][18] = skinIdx;
+      if (grid[13][19] === frameIdx) grid[13][19] = skinIdx;
+      // Ensure clean lower nose mark at row 14
+      grid[14][19] = frameIdx;
+
+      drawFrameBox(grid, 13, topF, 5, 4, 2, frameIdx, skinIdx);
+      drawFrameBox(grid, 19, topF, 4, 4, 2, frameIdx, skinIdx);
+      grid[topF + 1][18] = frameIdx; // bridge
+      if (grid[topF + 1][12] === skinIdx) grid[topF + 1][12] = frameIdx; // temple arm
+      return;
     }
+
+    if (gender === "m" && style === 0) {
+      // 3/4 male template (M0): eyes at cols 14..15 & 20..21, rows 10..11
+      var topM = 9;
+      for (var mx = 11; mx <= 21; mx++) {
+        if (grid[topM - 1][mx] === frameIdx) grid[topM - 1][mx] = skinIdx;
+        if (grid[topM + 1][mx] === frameIdx) grid[topM + 1][mx] = skinIdx;
+        if (grid[topM + 2][mx] === frameIdx) grid[topM + 2][mx] = skinIdx;
+      }
+      if (grid[12][17] === frameIdx) grid[12][17] = skinIdx;
+      if (grid[13][20] === frameIdx) grid[13][20] = skinIdx;
+      if (grid[13][21] === frameIdx) grid[13][21] = skinIdx;
+      grid[13][18] = frameIdx;
+
+      drawFrameBox(grid, 12, topM, 5, 4, 2, frameIdx, skinIdx);
+      drawFrameBox(grid, 18, topM, 4, 4, 2, frameIdx, skinIdx);
+      grid[topM + 1][17] = frameIdx;
+      if (grid[topM + 1][11] === skinIdx) grid[topM + 1][11] = frameIdx;
+      return;
+    }
+
+    // Front-facing templates (F0, F2, F3, F5, M1..M5): eyes at 12..13 & 18..19, rows 11..12
+    var topY = 10;
+    for (var x = 10; x <= 21; x++) {
+      if (grid[topY - 1][x] === frameIdx) grid[topY - 1][x] = skinIdx;
+      if (grid[topY + 1][x] === frameIdx) grid[topY + 1][x] = skinIdx;
+      if (grid[topY + 2][x] === frameIdx) grid[topY + 2][x] = skinIdx;
+    }
+
+    drawFrameBox(grid, 10, topY, 5, 4, 2, frameIdx, skinIdx);
+    drawFrameBox(grid, 17, topY, 5, 4, 2, frameIdx, skinIdx);
+    grid[topY + 1][15] = frameIdx;
+    grid[topY + 1][16] = frameIdx;
   }
 
   function generateAvatarData(seed, gender) {
     var normGender = String(gender || "").trim().toLowerCase() === "m" ? "m" : "f";
     var seedKey = String(seed || "elixir-member") + "::" + normGender;
-    var h = hashString(seedKey);
-    var rng = makeRng(h);
+    var h1 = hashString(seedKey);
+    var h2 = mixHash(h1 ^ 0x9e3779b9);
+    var h3 = mixHash(h2 ^ 0x517cc1b7);
 
-    var pal = PALETTES[h % PALETTES.length].slice();
-    var style = Math.floor(rng() * 4); // 0..3 hair/hijab styles
-    var hasGlasses = rng() > 0.52;
-    var smileStyle = Math.floor(rng() * 3);
-    var lapelSide = rng() > 0.5 ? 1 : -1;
-    var bgDotPattern = rng() > 0.5;
+    var templates = normGender === "m" ? MALE_TEMPLATES : FEMALE_TEMPLATES;
+    var style = h1 % templates.length;
+    var palRaw = PALETTES[h2 % PALETTES.length];
+    var pal = palRaw.slice(0, 6);
+    var hoverBg = palRaw[6];
+    var hasGlasses = (h3 & 7) < 3 && !(normGender === "f" && (style === 1 || style === 4));
 
-    var grid = createEmptyGrid();
-
-    // Subtle geometric pharmacy corner motif on background (pixel arch / dots)
-    if (bgDotPattern) {
-      setPixel(grid, 2, 2, 1);
-      setPixel(grid, 3, 2, 1);
-      setPixel(grid, 2, 3, 1);
-      setPixel(grid, 29, 2, 1);
-      setPixel(grid, 28, 2, 1);
-      setPixel(grid, 29, 3, 1);
+    var tpl = templates[style];
+    var grid = [];
+    for (var y = 0; y < 32; y++) {
+      var line = tpl[y] || "";
+      var rowArr = new Array(32);
+      for (var x = 0; x < 32; x++) {
+        var ch = line.charAt(x) || ".";
+        rowArr[x] = CHAR_MAP[ch] !== undefined ? CHAR_MAP[ch] : 0;
+      }
+      grid.push(rowArr);
     }
 
-    // Shoulders & Lab Coat (pharmacy student identity)
-    for (var sy = 23; sy < 32; sy++) {
-      var halfSpan = 8 + Math.floor((sy - 23) * 0.85);
-      for (var sx = 16 - halfSpan; sx <= 15 + halfSpan; sx++) {
-        if (sx >= 1 && sx <= 30) {
-          // Crisp white lab coat body (color 3) with inner shirt accent (color 2 / 1)
-          grid[sy][sx] = 3;
-        }
-      }
-    }
-
-    // Inner V-neck shirt & pharmacy lapel details
-    for (var ly = 23; ly < 32; ly++) {
-      var vHalf = Math.max(0, 3 - Math.floor((ly - 23) / 2));
-      for (var lx = 16 - vHalf; lx <= 15 + vHalf; lx++) {
-        grid[ly][lx] = 2;
-      }
-      // Collar fold line
-      if (ly >= 24 && ly <= 29) {
-        setPixel(grid, 16 - vHalf - 1, ly, 1);
-        setPixel(grid, 15 + vHalf + 1, ly, 1);
-      }
-    }
-    // Pocket / capsule pin on lab coat
-    var pinX = lapelSide > 0 ? 21 : 9;
-    fillRect(grid, pinX, 27, 2, 2, 1);
-    setPixel(grid, pinX, 29, 2);
-
-    // Neck
-    fillRect(grid, 14, 20, 4, 4, 1);
-    // Subtle chin shadow
-    fillRect(grid, 14, 20, 4, 1, 2);
-
-    if (normGender === "f") {
-      if (style === 0 || style === 1) {
-        // Hijab silhouette: rich layered dome & shoulder drape
-        fillEllipse(grid, 15.5, 13.5, 8.2, 9.2, 2);
-        // Drape onto shoulders
-        fillEllipse(grid, 15.5, 22.5, 8.6, 4.5, 2);
-        // Hijab inner trim (color 1 accent)
-        fillEllipse(grid, 15.5, 13.5, 6.4, 7.2, 1);
-        // Face cutout
-        fillEllipse(grid, 15.5, 13.8, 5.1, 5.8, 1);
-        // White hijab under-cap band at forehead
-        fillRect(grid, 12, 8, 8, 1, 3);
-        if (style === 1) {
-          // Subtle scarf clasp pin on shoulder drape
-          setPixel(grid, 10, 20, 3);
-          setPixel(grid, 10, 21, 1);
-        }
-      } else if (style === 2) {
-        // Wavy shoulder-length hair
-        fillEllipse(grid, 15.5, 13, 8.0, 8.2, 2);
-        fillRect(grid, 8, 14, 3, 11, 2);
-        fillRect(grid, 21, 14, 3, 11, 2);
-        // Face
-        fillEllipse(grid, 15.5, 13.8, 5.4, 5.8, 1);
-        // Bangs & headband
-        fillRect(grid, 11, 8, 10, 2, 2);
-        fillRect(grid, 10, 9, 12, 1, 3);
-        setPixel(grid, 11, 10, 2);
-        setPixel(grid, 20, 10, 2);
-      } else {
-        // High bun hairstyle
-        fillEllipse(grid, 15.5, 5.5, 3.4, 2.8, 2);
-        fillRect(grid, 13, 7, 6, 1, 3); // hair tie
-        fillEllipse(grid, 15.5, 13.2, 7.0, 6.8, 2);
-        fillEllipse(grid, 15.5, 13.8, 5.4, 5.8, 1);
-        fillRect(grid, 11, 8, 9, 2, 2);
-      }
-    } else {
-      // Male hair variations
-      if (style === 0) {
-        // Short neat crop
-        fillEllipse(grid, 15.5, 11.5, 6.8, 5.8, 2);
-        fillEllipse(grid, 15.5, 14.2, 5.5, 5.8, 1);
-        fillRect(grid, 11, 8, 10, 2, 2);
-        setPixel(grid, 12, 10, 2);
-        setPixel(grid, 19, 10, 2);
-      } else if (style === 1) {
-        // Side-parted hair
-        fillEllipse(grid, 15.5, 11.2, 7.2, 5.8, 2);
-        fillEllipse(grid, 15.5, 14.2, 5.5, 5.8, 1);
-        fillRect(grid, 10, 8, 11, 2, 2);
-        fillRect(grid, 10, 10, 4, 2, 2);
-        setPixel(grid, 14, 10, 2);
-      } else if (style === 2) {
-        // Curly voluminous top
-        fillEllipse(grid, 15.5, 10.0, 7.6, 5.6, 2);
-        setPixel(grid, 10, 6, 2);
-        setPixel(grid, 14, 5, 2);
-        setPixel(grid, 18, 5, 2);
-        setPixel(grid, 21, 6, 2);
-        fillEllipse(grid, 15.5, 14.2, 5.5, 5.8, 1);
-        fillRect(grid, 11, 9, 10, 2, 2);
-      } else {
-        // Fade + trimmed beard jawline
-        fillEllipse(grid, 15.5, 11.2, 6.5, 5.4, 2);
-        fillEllipse(grid, 15.5, 14.2, 5.5, 5.8, 1);
-        fillRect(grid, 11, 8, 10, 2, 2);
-        // Beard along jaw
-        fillRect(grid, 11, 17, 1, 2, 2);
-        fillRect(grid, 20, 17, 1, 2, 2);
-        fillRect(grid, 12, 19, 8, 1, 2);
-      }
-      // Male ears
-      fillRect(grid, 9, 13, 1, 3, 1);
-      fillRect(grid, 22, 13, 1, 3, 1);
-    }
-
-    // Eyes (rows 13-14)
-    setPixel(grid, 13, 13, 2);
-    setPixel(grid, 13, 14, 2);
-    setPixel(grid, 18, 13, 2);
-    setPixel(grid, 18, 14, 2);
-    // Crisp eye glint
-    setPixel(grid, 13, 13, 3);
-    setPixel(grid, 18, 13, 3);
-
-    // Eyebrows
-    fillRect(grid, 12, 11, 3, 1, 2);
-    fillRect(grid, 17, 11, 3, 1, 2);
-
-    // Optional Glasses
     if (hasGlasses) {
-      // Left & right rectangular pixel frames using dark color 2 & bridge
-      fillRect(grid, 11, 12, 4, 1, 2);
-      fillRect(grid, 11, 15, 4, 1, 2);
-      setPixel(grid, 11, 13, 2);
-      setPixel(grid, 11, 14, 2);
-      setPixel(grid, 14, 13, 2);
-      setPixel(grid, 14, 14, 2);
-
-      fillRect(grid, 17, 12, 4, 1, 2);
-      fillRect(grid, 17, 15, 4, 1, 2);
-      setPixel(grid, 17, 13, 2);
-      setPixel(grid, 17, 14, 2);
-      setPixel(grid, 20, 13, 2);
-      setPixel(grid, 20, 14, 2);
-
-      // Bridge
-      fillRect(grid, 15, 13, 2, 1, 2);
-    }
-
-    // Nose hint
-    setPixel(grid, 15, 15, 2);
-
-    // Smile
-    if (smileStyle === 0) {
-      fillRect(grid, 14, 17, 4, 1, 3);
-      setPixel(grid, 13, 17, 2);
-      setPixel(grid, 18, 17, 2);
-    } else if (smileStyle === 1) {
-      fillRect(grid, 14, 17, 4, 1, 2);
-    } else {
-      fillRect(grid, 14, 17, 3, 1, 2);
-      setPixel(grid, 17, 16, 2);
+      overlayGlasses(grid, normGender, style);
     }
 
     var rows = [];
@@ -281,13 +619,14 @@
       style: style,
       hasGlasses: hasGlasses,
       pal: pal,
+      hoverBg: hoverBg,
       rows: rows
     };
   }
 
   /**
-   * Renders a 32x32 pixel portrait onto a <canvas> with crisp integer cell sizing
-   * and an interactive diagonal palette-swap wave on hover/focus/click.
+   * Renders a crisp 32x32 pixel portrait onto a <canvas> with edge-to-edge scaling
+   * and an interactive diagonal ELIXIR palette-swap wave on hover/focus/click.
    */
   function mountPortraitCanvas(canvas, seed, gender) {
     if (!canvas || typeof canvas.getContext !== "function") return null;
@@ -295,9 +634,10 @@
     var data = generateAvatarData(seed, gender);
     var rows = data.rows;
     var pal = data.pal;
+    var hoverBg = data.hoverBg || pal[4];
 
     var swapped = false;
-    var waveDir = 0; // 1 = forward swap, -1 = reverse back
+    var waveDir = 0;
     var waveStart = 0;
     var rafId = 0;
     var lastCssSize = 0;
@@ -312,7 +652,7 @@
 
     function sizeCanvas() {
       var rect = canvas.getBoundingClientRect();
-      var cssSize = Math.round(rect.width) || 128;
+      var cssSize = Math.round(rect.width) || 160;
       if (cssSize === lastCssSize) return;
       lastCssSize = cssSize;
       var dpr = Math.min((typeof window !== "undefined" && window.devicePixelRatio) || 1, 2);
@@ -325,67 +665,52 @@
       }
     }
 
+    function colorForIndex(idx, isSwapped) {
+      if (!isSwapped) return pal[idx];
+      if (idx === 0) return hoverBg;
+      if (idx === 4) return pal[0];
+      return pal[idx];
+    }
+
     function draw(now) {
       sizeCanvas();
       var ctx = canvas.getContext("2d");
       if (!ctx || lastCssSize <= 0) return;
 
       var size = lastCssSize;
-      var cell = Math.max(1, Math.floor(size / 32));
-      var gridPx = cell * 32;
-      var ox = Math.floor((size - gridPx) / 2);
-      var oy = Math.floor((size - gridPx) / 2);
-
-      var waveElapsed = 0;
-      var animDone = true;
-
-      if (waveDir !== 0) {
-        waveElapsed = now - waveStart;
-        if (waveElapsed < 320) {
-          animDone = false;
-        } else {
-          swapped = waveDir === 1;
-          waveDir = 0;
-        }
-      }
-
-      // Base background
-      ctx.fillStyle = swapped ? pal[1] : pal[0];
+      ctx.fillStyle = swapped ? hoverBg : pal[0];
       ctx.fillRect(0, 0, size, size);
 
       for (var y = 0; y < 32; y++) {
+        var py = Math.floor((y * size) / 32);
+        var ph = Math.ceil(((y + 1) * size) / 32) - py;
         var row = rows[y];
-        var runStart = 0;
-        var runIdx = -1;
 
-        for (var x = 0; x <= 32; x++) {
-          var idx = 0;
-          if (x < 32) {
-            idx = Number(row[x]) || 0;
-            var isSwapped = swapped;
-            if (waveDir !== 0) {
-              var threshold = ((x + y) / 62) * 320;
-              isSwapped = waveDir === 1 ? waveElapsed >= threshold : waveElapsed < threshold;
-            }
-            if (isSwapped && (idx === 0 || idx === 1)) {
-              idx = idx === 0 ? 1 : 0;
-            }
+        for (var x = 0; x < 32; x++) {
+          var idx = Number(row[x]) || 0;
+          var isSwapped = swapped;
+          if (waveDir !== 0) {
+            var waveElapsed = now - waveStart;
+            var threshold = ((x + y) / 62) * 300;
+            isSwapped = waveDir === 1 ? waveElapsed >= threshold : waveElapsed < threshold;
           }
-
-          if (x === 0) {
-            runIdx = idx;
-            runStart = 0;
-          } else if (x === 32 || idx !== runIdx) {
-            ctx.fillStyle = pal[runIdx];
-            ctx.fillRect(ox + runStart * cell, oy + y * cell, (x - runStart) * cell, cell);
-            runStart = x;
-            runIdx = idx;
-          }
+          if (!isSwapped && idx === 0) continue;
+          var px = Math.floor((x * size) / 32);
+          var pw = Math.ceil(((x + 1) * size) / 32) - px;
+          ctx.fillStyle = colorForIndex(idx, isSwapped);
+          ctx.fillRect(px, py, pw, ph);
         }
       }
 
-      if (!animDone) {
-        rafId = requestAnimationFrame(draw);
+      if (waveDir !== 0) {
+        if (now - waveStart >= 300) {
+          swapped = waveDir === 1;
+          waveDir = 0;
+          rafId = 0;
+          draw(now);
+        } else {
+          rafId = requestAnimationFrame(draw);
+        }
       } else {
         rafId = 0;
       }
