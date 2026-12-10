@@ -1,145 +1,390 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Club Member Card</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Cairo:wght@400;700&display=swap" rel="stylesheet">
-    <!-- <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script> -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ELIXIR (إكسير) — First Pharmacy Club in Bechar</title>
+  <meta name="description" content="Official website and digital member pass for ELIXIR (إكسير), the first pharmacy and medical student club in Bechar, Algeria.">
+  <meta property="og:title" content="ELIXIR (إكسير) — First Pharmacy Club in Bechar">
+  <meta property="og:description" content="Pharmacy and medical student club in Bechar, Algeria: scientific workshops, community health outreach, and student member pass.">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/png" href="./logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
 </head>
-<body>
-    <canvas id="elixir-canvas"></canvas>
-    <svg style="display: none;">
-      <defs>
-        <filter id="gooey-effect">
-          <feGaussianBlur in="SourceGraphic" stdDeviation="10" result="blur" />
-          <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9" result="goo" />
-          <feComposite in="SourceGraphic" in2="goo" operator="atop" />
-        </filter>
-      </defs>
-    </svg>
-    <div class="card-container">
-        <div class="card">
-            <div class="gooey-container">
-                <div class="interactive-blob"></div>
-            </div>
-            <div class="card-content">
-                <div class="card-header">
-                    <div class="logo">
-                        <img src="logo.png" alt="Club Logo">
-                    </div>
-                    <div class="language-switcher">
-                        <button id="lang-en">English</button>
-                        <button id="lang-ar">العربية</button>
-                    </div>
-                </div>
+<body id="top">
+  <!-- 5-Color ELIXIR Badge Stripe -->
+  <div class="badge-stripe" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span>
+  </div>
 
-                <div class="card-body">
-                    <h1 id="welcome-message" data-en="Welcome," data-ar="أهلاً بك،">Welcome,</h1>
-                    <h2 id="member-name"></h2>
-                </div>
+  <!-- Top Navigation (3-Zone Contract) -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand-link" aria-label="ELIXIR Home">
+        <img src="./logo.png" alt="ELIXIR Club Logo" class="brand-logo" referrerPolicy="no-referrer">
+        <span class="brand-wordmark" data-i18n-en="ELIXIR" data-i18n-ar="إكسير">ELIXIR</span>
+      </a>
 
-                <!-- THE FINAL, CLEANER EVENTS SECTION -->
-                <div class="events-section">
-                    <h3 data-en="Future Events" data-ar="الفعاليات القادمة">Future Events</h3>
-                    <div class="event-list">
+      <nav class="main-nav" aria-label="Primary navigation">
+        <a href="#about" class="nav-link" data-i18n-en="About" data-i18n-ar="من نحن">About</a>
+        <a href="#events" class="nav-link" data-i18n-en="Events" data-i18n-ar="الفعاليات">Events</a>
+        <a href="#people" class="nav-link" data-i18n-en="People" data-i18n-ar="الأعضاء">People</a>
+        <a href="#join" class="nav-link" data-i18n-en="Join Us" data-i18n-ar="انضم إلينا">Join Us</a>
+      </nav>
 
-                        <div class="event" data-event-id="nothingHere" data-start-time="" data-end-time="" data-location="Faculty of Medicine, Béchar">
-                            <div class="event-details">
-                                <p class="event-title" data-en="No Event is Listed at the Moment" data-ar="لا يوجد أي حدث حاليا">No Event is Listed</p>
-                                
-                                <div class="event-links">
-                                    <a href="#" class="map-link" data-en="View Map" data-ar="معاينة الخريطة" data-lat="31.64355399060245" data-lon="-2.2316730020038795" data-title="Faculty of Medicine, Béchar">View Map</a>
-                            </div>
-                                <div class="event-timeline"></div>
-                                <div class="event-timeline"></div>
-                            </div>
-                        
-                        <!-- Event 1: Note the new 'data-event-id' -->
-                        <!-- <div class="event" data-event-id="Opening-day" data-start-time="2025-12-02T13:00:00" data-end-time="2025-12-02T14:00:00" data-location="Faculty of Medicine, Béchar">
-                            <div class="warsha">
-                                <span class="day" data-en="02" data-ar="02">02</span>
-                                <span class="month" data-en="DEC" data-ar="ديسمبر">DEC</span>
-                            </div>
-                            <div class="event-details">
-                                <p class="event-title" data-en="Research Methodology Workshop" data-ar="ورشة نظرية مخصصة لأساسيات وطرق البحث البيبليوغرافي">Research Methodology Workshop</p>
-                                <p class="event-time" data-en="13:00 AM at Faculty of Medicine - Amphitheater N°1" data-ar="13:00 زوالا في كلية الطب - المدرج رقم 1">13:00 AM at Faculty of Medicine - Amphitheater N°1</p>
-                                <div class="event-links">
-                                    <a href="#" class="map-link" data-en="View Map" data-ar="معاينة الخريطة" data-lat="31.64355399060245" data-lon="-2.2316730020038795" data-title="Faculty of Medicine, Béchar">View Map</a>
-                                    <a href="#" class="calendar-link" data-en="Add to Calendar" data-ar="أضف للرزنامة">Add to Calendar</a>
-                            </div>
-                                <div class="event-timeline"></div>
-                                <div class="event-timeline"></div>
-                            </div>
-                        </div> -->
-
-                        <!-- Event 2: Note the new 'data-event-id' -->
-                        <!-- <div class="event" data-event-id="tech-conference">
-                            <div class="event-date">
-                                <span class="day" data-en="12" data-ar="١٢">12</span>
-                                <span class="month" data-en="DEC" data-ar="ديسمبر">DEC</span>
-                            </div>
-                            <div class="event-details">
-                                <p class="event-title" data-en="Tech Conference 2025" data-ar="مؤتمر التكنولوجيا ٢٠٢٥">Tech Conference 2025</p>
-                                <p class="event-time" data-en="9:00 AM at Innovation Hub" data-ar="٩:٠٠ صباحًا في مركز الإبداع">9:00 AM at Innovation Hub</p>
-                                <div class="event-links">
-                                    <a href="#" class="map-link" data-lat="24.4666" data-lon="54.3666" data-title="Innovation Hub, Abu Dhabi">View Map</a>
-                                </div>
-                                <div class="event-timeline"></div>
-                            </div>
-                        </div> -->
-
-                    </div>
-                </div>
-
-                <div class="card-footer">
-                    <h4 data-en="Connect with Us" data-ar="تواصل معنا">Connect with Us</h4>
-                    <div class="social-links">
-                        <a href="https://x.com/Elixir_phclub" target="_blank">X</a>
-                        <a href="https://t.me/elixirpharmaclub" target="_blank">TG</a>
-                        <a href="https://www.instagram.com/elixirpharma08/" target="_blank">IG</a>
-                    </div>
-                </div>
-            </div>
+      <div class="header-actions">
+        <div class="lang-switcher" role="group" aria-label="Language switch">
+          <button type="button" id="lang-en" class="lang-btn active" aria-pressed="true">English</button>
+          <button type="button" id="lang-ar" class="lang-btn" aria-pressed="false">العربية</button>
         </div>
+        <button type="button" id="mobile-menu-btn" class="mobile-menu-btn" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Toggle navigation menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
     </div>
+  </header>
 
-    <script src="script.js"></script>
+  <nav id="mobile-drawer" class="mobile-drawer" aria-label="Mobile navigation" hidden>
+    <a href="#about" data-i18n-en="About" data-i18n-ar="من نحن">About</a>
+    <a href="#events" data-i18n-en="Events" data-i18n-ar="الفعاليات">Events</a>
+    <a href="#people" data-i18n-en="People" data-i18n-ar="الأعضاء">People</a>
+    <a href="#join" data-i18n-en="Join Us" data-i18n-ar="انضم إلينا">Join Us</a>
+  </nav>
 
-    <!-- <div id="map-modal-overlay">
-        <div id="map-modal-content">
-            <button id="modal-close-btn">&times;</button>
-            <h3 id="map-modal-title"></h3>
-            <div id="map-container"></div>
+  <main id="main-content">
+    <!-- Section 1: Conditional Personalized Digital Pixel Badge (Shown only on QR URL) -->
+    <section id="qr-badge-section" class="qr-badge-section" aria-labelledby="qr-greeting-title" hidden>
+      <div class="container qr-badge-shell">
+        <article class="digital-badge-card" aria-label="Digital ELIXIR Member Pass">
+          <div class="badge-d-pair top-left" aria-hidden="true">
+            <span class="d-shape navy"></span>
+            <span class="d-shape navy"></span>
+          </div>
+          <div class="badge-d-pair mid-right" aria-hidden="true">
+            <span class="d-shape emerald"></span>
+            <span class="d-shape emerald"></span>
+          </div>
+          <div class="badge-d-pair bottom-left" aria-hidden="true">
+            <span class="d-shape emerald"></span>
+            <span class="d-shape emerald"></span>
+          </div>
+          <span class="badge-circle-accent left" aria-hidden="true"></span>
+          <span class="badge-circle-accent right" aria-hidden="true"></span>
+
+          <img src="./logo.png" alt="ELIXIR Logo" class="badge-card-logo" referrerPolicy="no-referrer">
+
+          <div class="badge-arch-frame" title="Hover or click to cycle ELIXIR colors">
+            <canvas id="qr-avatar-canvas" data-testid="qr-avatar-canvas" role="img" aria-label="Member 32x32 pixel portrait"></canvas>
+          </div>
+
+          <h2 id="badge-member-name" class="badge-member-name"></h2>
+          <div id="badge-role-pill" class="badge-role-pill"></div>
+
+          <div class="badge-barcode-wrap" aria-hidden="true">
+            <svg id="badge-barcode-svg" class="badge-barcode-svg" viewBox="0 0 220 36" preserveAspectRatio="none"></svg>
+            <span class="badge-club-track">ELIXIR CLUB</span>
+          </div>
+        </article>
+
+        <div class="qr-greeting-col">
+          <p class="qr-kicker" data-i18n-en="Verified Digital Member Pass" data-i18n-ar="بطاقة العضوية الرقمية المعتمدة">Verified Digital Member Pass</p>
+          <h1 id="qr-greeting-title" class="qr-title">
+            <span data-i18n-en="Welcome," data-i18n-ar="أهلاً بك،">Welcome,</span>
+            <span id="qr-greeting-name"></span>
+          </h1>
+          <div class="qr-meta-line">
+            <span id="qr-member-role-text"></span>
+            <span id="qr-member-year-sep" aria-hidden="true" hidden>·</span>
+            <span id="qr-member-year-text"></span>
+          </div>
+          <p class="hero-tagline" data-i18n-en="Your ELIXIR membership card is active. Scroll below for upcoming workshops, club members, and announcements." data-i18n-ar="بطاقة عضويتك في نادي إكسير مفعلة. تصفح أدناه أحدث الورشات، أعضاء النادي، والإعلانات.">
+            Your ELIXIR membership card is active. Scroll below for upcoming workshops, club members, and announcements.
+          </p>
+          <div class="qr-actions">
+            <button type="button" id="print-badge-btn" class="btn btn-forest" data-i18n-en="Save / Print Card" data-i18n-ar="حفظ / طباعة البطاقة">Save / Print Card</button>
+            <button type="button" id="copy-badge-btn" class="btn btn-outline" data-i18n-en="Copy Badge Link" data-i18n-ar="نسخ رابط البطاقة">Copy Badge Link</button>
+            <a href="#events" class="btn btn-primary" data-i18n-en="Explore Events" data-i18n-ar="تصفح الفعاليات">Explore Events</a>
+          </div>
+          <p id="copy-badge-status" class="qr-hint" role="status" aria-live="polite"></p>
         </div>
-    </div> -->
+      </div>
+    </section>
 
-    <!-- THE FINAL, CORRECT MODAL STRUCTURE -->
-    <div id="map-modal-overlay">
-        <div id="map-modal-content">
-            <button id="modal-close-btn">&times;</button>
-            <h3 id="map-modal-title">Event Location</h3>
-            <div id="map-container">
-                <div class="loader"></div>
-                <!-- This is a permanent iframe. It's much more reliable. -->
-                <!-- It starts with a blank 'src' to load nothing initially. -->
-                <iframe
-                    id="google-map-frame"
-                    src="about:blank"
-                    width="100%"
-                    height="100%"
-                    style="border:0;"
-                    loading="lazy"
-                    referrerpolicy="no-referrer-when-downgrade">
-                </iframe>
+    <!-- Section 2: Hero & Who We Are -->
+    <section id="about" class="hero-section">
+      <div class="container">
+        <div class="hero-grid">
+          <div>
+            <p class="hero-kicker" data-i18n-en="Bechar, Algeria · Faculty of Medicine & Pharmacy" data-i18n-ar="بشار، الجزائر · كلية الطب والصيدلة">
+              Bechar, Algeria · Faculty of Medicine &amp; Pharmacy
+            </p>
+            <h1 class="hero-headline" id="hero-headline">
+              <span data-i18n-en="First" data-i18n-ar="أول">First</span>
+              <span class="accent-emerald" data-i18n-en="pharmacy club" data-i18n-ar="نادي صيدلة">pharmacy club</span>
+              <span data-i18n-en="in Bechar" data-i18n-ar="في بشار">in Bechar</span>
+            </h1>
+            <p id="hero-tagline" class="hero-tagline">
+              Uniting pharmacy and medical students in Bechar through scientific workshops, community health outreach, and collaborative student research.
+            </p>
+            <div class="hero-cta-row">
+              <a href="#events" id="hero-primary-cta" class="btn btn-primary" data-i18n-en="Explore Events" data-i18n-ar="استكشف الفعاليات">Explore Events</a>
+              <a href="#people" class="btn btn-outline" data-i18n-en="Meet the Members" data-i18n-ar="تعرّف على الأعضاء">Meet the Members</a>
             </div>
+          </div>
+
+          <aside class="heritage-card" aria-label="ELIXIR heritage motto">
+            <div class="heritage-palette-bar" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="heritage-body">
+              <img src="./logo.png" alt="ELIXIR (إكسير) official emblem" class="heritage-logo" referrerPolicy="no-referrer">
+              <blockquote class="quote-block">
+                <p class="heritage-quote-ar" lang="ar" dir="rtl">
+                  <span class="quote-mark" aria-hidden="true">❞</span>
+                  إكسير ... ميراثُ العرب في صنعة الكيمياء، وميراثُ الصيدلة في فنّ الشفاء
+                  <span class="quote-mark" aria-hidden="true">❝</span>
+                </p>
+              </blockquote>
+            </div>
+            <div class="heritage-dome">
+              <span class="heritage-dome-label" data-i18n-en="Tahri Mohamed University · Bechar" data-i18n-ar="جامعة طاهري محمد · بشار">Tahri Mohamed University · Bechar</span>
+            </div>
+          </aside>
         </div>
+
+        <div class="pillars-grid" aria-label="What we do">
+          <div class="pillar-item">
+            <span class="pillar-num tnum">01.</span>
+            <h2 class="pillar-title" data-i18n-en="Scientific Workshops" data-i18n-ar="الورشات العلمية">Scientific Workshops</h2>
+            <p class="pillar-desc" data-i18n-en="Practical sessions on bibliographic research, clinical pharmacology, and laboratory formulation skills." data-i18n-ar="جلسات تطبيقية حول منهجية البحث العلمي، علم الأدوية السريري، ومهارات التحضير المخبري.">
+              Practical sessions on bibliographic research, clinical pharmacology, and laboratory formulation skills.
+            </p>
+          </div>
+          <div class="pillar-item">
+            <span class="pillar-num tnum">02.</span>
+            <h2 class="pillar-title" data-i18n-en="Community Health Outreach" data-i18n-ar="التوعية الصحية المجتمعية">Community Health Outreach</h2>
+            <p class="pillar-desc" data-i18n-en="Public awareness days in Bechar promoting rational medication use, screening, and preventive health." data-i18n-ar="أيام تحسيسية في بشار لتعزيز الاستخدام الرشيد للدواء، الفحص المبكر، والوقاية الصحية.">
+              Public awareness days in Bechar promoting rational medication use, screening, and preventive health.
+            </p>
+          </div>
+          <div class="pillar-item">
+            <span class="pillar-num tnum">03.</span>
+            <h2 class="pillar-title" data-i18n-en="Pharmacy &amp; Medical Network" data-i18n-ar="شبكة طلبة الصيدلة والطب">Pharmacy &amp; Medical Network</h2>
+            <p class="pillar-desc" data-i18n-en="Peer mentorship connecting cohorts across pharmacy and medicine to build lasting student initiatives." data-i18n-ar="تعاون وتوجيه طلابي يجمع مختلف الدفعات لبناء مبادرات علمية وثقافية مستدامة.">
+              Peer mentorship connecting cohorts across pharmacy and medicine to build lasting student initiatives.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Events Hub (Upcoming + Telegram + Past Events Gallery) -->
+    <section id="events" class="section section-surface" aria-labelledby="events-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker" data-i18n-en="Club Calendar &amp; Archive" data-i18n-ar="أجندة النادي والأرشيف">Club Calendar &amp; Archive</p>
+            <h2 id="events-heading" class="section-title" data-i18n-en="Events &amp; Workshops" data-i18n-ar="الفعاليات والورشات">Events &amp; Workshops</h2>
+          </div>
+
+          <div class="filter-bar" role="group" aria-label="Filter events by status">
+            <button type="button" class="filter-btn" data-event-filter="all" aria-pressed="true">
+              <span data-i18n-en="All Events" data-i18n-ar="الكل">All Events</span>
+            </button>
+            <button type="button" class="filter-btn" data-event-filter="upcoming" aria-pressed="false">
+              <span data-i18n-en="Upcoming" data-i18n-ar="القادمة">Upcoming</span>
+            </button>
+            <button type="button" class="filter-btn" data-event-filter="past" aria-pressed="false">
+              <span data-i18n-en="Past Events" data-i18n-ar="السابقة">Past Events</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Upcoming Events -->
+        <div id="upcoming-block">
+          <h3 class="events-subhead">
+            <span class="events-subhead-dot" aria-hidden="true"></span>
+            <span data-i18n-en="Upcoming Events" data-i18n-ar="الفعاليات القادمة">Upcoming Events</span>
+          </h3>
+          <div id="upcoming-events-list" class="upcoming-grid"></div>
+        </div>
+
+        <!-- Live Featured Telegram Announcement (Hidden cleanly if settings.featured_telegram_post is blank) -->
+        <div id="telegram-block" class="telegram-block" hidden>
+          <div class="telegram-header">
+            <h3 class="events-subhead" style="margin-bottom: 0;">
+              <span class="events-subhead-dot" aria-hidden="true" style="background-color: var(--navy);"></span>
+              <span data-i18n-en="Latest Telegram Announcement" data-i18n-ar="آخر إعلان على تيليغرام">Latest Telegram Announcement</span>
+            </h3>
+            <a id="telegram-fallback-link" href="https://t.me/elixirpharmaclub" target="_blank" rel="noopener noreferrer" class="text-link" data-i18n-en="Open in Telegram" data-i18n-ar="فتح في تيليغرام">Open in Telegram</a>
+          </div>
+          <div id="telegram-embed-host" class="telegram-embed-host"></div>
+        </div>
+
+        <!-- Past Events Gallery -->
+        <div id="past-block">
+          <h3 class="events-subhead">
+            <span class="events-subhead-dot" aria-hidden="true" style="background-color: var(--emerald);"></span>
+            <span data-i18n-en="Past Events Gallery" data-i18n-ar="معرض الفعاليات السابقة">Past Events Gallery</span>
+          </h3>
+          <div id="past-events-grid" class="past-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: People Directory -->
+    <section id="people" class="section" aria-labelledby="people-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 id="people-heading" class="section-title" data-i18n-en="Club People" data-i18n-ar="أعضاء النادي">Club People</h2>
+            <p class="section-subtitle" data-i18n-en="Hover or tap any portrait to swap between ELIXIR palette colors." data-i18n-ar="مرّر المؤشر أو اضغط على أي صورة لتبديل ألوان إكسير.">
+              Hover or tap any portrait to swap between ELIXIR palette colors.
+            </p>
+          </div>
+
+          <div class="filter-bar" role="group" aria-label="Filter members by role">
+            <button type="button" class="filter-btn" data-member-filter="all" aria-pressed="true">
+              <span data-i18n-en="All" data-i18n-ar="الكل">All</span>
+              <span class="filter-count tnum" data-count-for="all">0</span>
+            </button>
+            <button type="button" class="filter-btn" data-member-filter="founder" aria-pressed="false">
+              <span data-i18n-en="Founding Members" data-i18n-ar="المؤسسون">Founding Members</span>
+              <span class="filter-count tnum" data-count-for="founder">0</span>
+            </button>
+            <button type="button" class="filter-btn" data-member-filter="member" aria-pressed="false">
+              <span data-i18n-en="Members" data-i18n-ar="الأعضاء">Members</span>
+              <span class="filter-count tnum" data-count-for="member">0</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="people-grid" class="people-grid"></div>
+      </div>
+    </section>
+
+    <!-- Section 5: Join Us & Connect -->
+    <section id="join" class="section section-surface" aria-labelledby="join-heading">
+      <div class="container">
+        <div class="join-grid">
+          <div id="join-card" class="join-card">
+            <div>
+              <p class="section-kicker" id="join-kicker" data-i18n-en="Membership Intake" data-i18n-ar="الانضمام إلى النادي">Membership Intake</p>
+              <h2 id="join-heading" class="join-title"></h2>
+              <p id="join-desc" class="join-desc" style="margin-top: 12px;"></p>
+            </div>
+            <div id="join-cta-wrap"></div>
+          </div>
+
+          <aside class="connect-card" aria-labelledby="connect-heading">
+            <h2 id="connect-heading" class="pillar-title" style="font-size: 1.375rem;" data-i18n-en="Connect with ELIXIR" data-i18n-ar="تواصل مع إكسير">Connect with ELIXIR</h2>
+            <p class="pillar-desc" data-i18n-en="Follow our official channels for workshop announcements, registration links, and campus updates in Bechar." data-i18n-ar="تابع قنواتنا الرسمية للاطلاع على مواعيد الورشات، روابط التسجيل، وأخبار النادي في بشار.">
+              Follow our official channels for workshop announcements, registration links, and campus updates in Bechar.
+            </p>
+            <ul class="social-list">
+              <li>
+                <a href="https://www.instagram.com/elixirpharma08/" target="_blank" rel="noopener noreferrer" class="social-row">
+                  <span class="social-platform">
+                    <svg class="social-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                    <span class="social-name">Instagram</span>
+                  </span>
+                  <span class="social-handle">@elixirpharma08</span>
+                </a>
+              </li>
+              <li>
+                <a href="https://t.me/elixirpharmaclub" target="_blank" rel="noopener noreferrer" class="social-row">
+                  <span class="social-platform">
+                    <svg class="social-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"></path><path d="M22 2l-7 20-4-9-9-4 20-7z"></path></svg>
+                    <span class="social-name">Telegram</span>
+                  </span>
+                  <span class="social-handle">@elixirpharmaclub</span>
+                </a>
+              </li>
+              <li>
+                <a href="https://x.com/Elixir_phclub" target="_blank" rel="noopener noreferrer" class="social-row">
+                  <span class="social-platform">
+                    <svg class="social-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l11.733 16h4.267l-11.733 -16z"></path><path d="M4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772"></path></svg>
+                    <span class="social-name">X</span>
+                  </span>
+                  <span class="social-handle">@Elixir_phclub</span>
+                </a>
+              </li>
+            </ul>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <div class="footer-logo-chip">
+          <img src="./logo.png" alt="ELIXIR Logo" referrerPolicy="no-referrer">
+        </div>
+        <div>
+          <p style="font-weight: 700;" data-i18n-en="ELIXIR — First pharmacy club in Bechar" data-i18n-ar="إكسير — أول نادي صيدلة في بشار">ELIXIR — First pharmacy club in Bechar</p>
+          <p class="footer-meta" data-i18n-en="Faculty of Medicine &amp; Pharmacy, Bechar, Algeria" data-i18n-ar="كلية الطب والصيدلة، بشار، الجزائر">Faculty of Medicine &amp; Pharmacy, Bechar, Algeria</p>
+        </div>
+      </div>
+
+      <div class="footer-links">
+        <a href="#about" data-i18n-en="About" data-i18n-ar="من نحن">About</a>
+        <a href="#events" data-i18n-en="Events" data-i18n-ar="الفعاليات">Events</a>
+        <a href="#people" data-i18n-en="People" data-i18n-ar="الأعضاء">People</a>
+        <a href="#join" data-i18n-en="Join" data-i18n-ar="انضم">Join</a>
+      </div>
     </div>
+  </footer>
+
+  <!-- Map Modal -->
+  <div id="map-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="map-modal-title" hidden>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 id="map-modal-title" class="modal-title">Event Location</h3>
+        <button type="button" id="map-modal-close" class="modal-close" aria-label="Close map modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="map-frame-wrap">
+          <iframe id="map-modal-iframe" src="about:blank" title="Event Location Map" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <span id="map-modal-subtitle" class="qr-hint"></span>
+        <a id="map-external-link" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer" class="btn btn-forest btn-sm" data-i18n-en="Open in Google Maps" data-i18n-ar="فتح في خرائط جوجل">Open in Google Maps</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Past Event Photo Lightbox Modal -->
+  <div id="lightbox-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="lightbox-title" hidden>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 id="lightbox-title" class="modal-title"></h3>
+        <button type="button" id="lightbox-close" class="modal-close" aria-label="Close event preview">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="lightbox-media" class="lightbox-media"></div>
+        <p id="lightbox-meta" class="event-card-meta"></p>
+        <p id="lightbox-summary" class="event-card-summary"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="lightbox-map-btn" class="btn btn-outline btn-sm" data-i18n-en="View Location" data-i18n-ar="عرض الموقع">View Location</button>
+        <a id="lightbox-action-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" hidden></a>
+      </div>
+    </div>
+  </div>
+
+  <script src="./config.js" defer></script>
+  <script src="./logic.js" defer></script>
+  <script src="./pixel-avatar.js" defer></script>
+  <script src="./script.js" defer></script>
 </body>
 </html>
-
-
