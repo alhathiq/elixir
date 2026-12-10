@@ -147,6 +147,40 @@
   }
 
   /**
+   * Returns founding/leadership members for the default compact showcase,
+   * falling back to the first N members if no founders are marked.
+   */
+  function getFeaturedMembers(members, maxFallback) {
+    if (!Array.isArray(members) || members.length === 0) return [];
+    var founders = filterMembersByCategory(members, "founder");
+    if (founders.length > 0) return founders;
+    var limit = typeof maxFallback === "number" && maxFallback > 0 ? maxFallback : 4;
+    return members.slice(0, limit);
+  }
+
+  /**
+   * Bilingual search across member English/Arabic names, slug, roles, and year.
+   */
+  function searchMembers(members, query) {
+    if (!Array.isArray(members)) return [];
+    var q = normalizeMatchStr(query);
+    var qAr = normalizeArabicStr(query);
+    if (!q && !qAr) return members.slice();
+
+    return members.filter(function (m) {
+      if (!m) return false;
+      var fields = [m.name_en, m.slug, m.role_en, m.year, m.name_ar, m.role_ar];
+      for (var i = 0; i < fields.length; i++) {
+        var val = normalizeMatchStr(fields[i]);
+        if (val && q && val.indexOf(q) !== -1) return true;
+        var valAr = normalizeArabicStr(fields[i]);
+        if (valAr && qAr && valAr.indexOf(qAr) !== -1) return true;
+      }
+      return false;
+    });
+  }
+
+  /**
    * Strips https://t.me/ (or http://t.me/, t.me/) to extract "channel/postId"
    * Returns "" if blank or invalid.
    */
@@ -328,6 +362,8 @@
     matchMember: matchMember,
     splitEventsByStatus: splitEventsByStatus,
     filterMembersByCategory: filterMembersByCategory,
+    getFeaturedMembers: getFeaturedMembers,
+    searchMembers: searchMembers,
     parseTelegramPostPath: parseTelegramPostPath,
     buildGoogleMapsUrls: buildGoogleMapsUrls,
     buildGoogleCalendarUrl: buildGoogleCalendarUrl,
