@@ -239,34 +239,49 @@
       </div>
     </section>
 
-    <!-- Section 4: People Directory -->
+    <!-- Section 4: Leadership & Member Pass Finder -->
     <section id="people" class="section" aria-labelledby="people-heading">
       <div class="container">
         <div class="section-head">
           <div>
-            <h2 id="people-heading" class="section-title" data-i18n-en="Club People" data-i18n-ar="أعضاء النادي">Club People</h2>
-            <p class="section-subtitle" data-i18n-en="Hover or tap any portrait to swap between ELIXIR palette colors." data-i18n-ar="مرّر المؤشر أو اضغط على أي صورة لتبديل ألوان إكسير.">
-              Hover or tap any portrait to swap between ELIXIR palette colors.
+            <p class="section-kicker" data-i18n-en="Leadership &amp; Community" data-i18n-ar="القيادة وأعضاء النادي">Leadership &amp; Community</p>
+            <h2 id="people-heading" class="section-title" data-i18n-en="Founding Team" data-i18n-ar="الفريق المؤسس">Founding Team</h2>
+            <p class="section-subtitle" data-i18n-en="Hover or tap any portrait to swap ELIXIR colors, or look up a member below to open their digital pass." data-i18n-ar="مرّر المؤشر أو اضغط على أي صورة لتبديل ألوان إكسير، أو ابحث أدناه لفتح البطاقة الرقمية لأي عضو.">
+              Hover or tap any portrait to swap ELIXIR colors, or look up a member below to open their digital pass.
             </p>
-          </div>
-
-          <div class="filter-bar" role="group" aria-label="Filter members by role">
-            <button type="button" class="filter-btn" data-member-filter="all" aria-pressed="true">
-              <span data-i18n-en="All" data-i18n-ar="الكل">All</span>
-              <span class="filter-count tnum" data-count-for="all">0</span>
-            </button>
-            <button type="button" class="filter-btn" data-member-filter="founder" aria-pressed="false">
-              <span data-i18n-en="Founding Members" data-i18n-ar="المؤسسون">Founding Members</span>
-              <span class="filter-count tnum" data-count-for="founder">0</span>
-            </button>
-            <button type="button" class="filter-btn" data-member-filter="member" aria-pressed="false">
-              <span data-i18n-en="Members" data-i18n-ar="الأعضاء">Members</span>
-              <span class="filter-count tnum" data-count-for="member">0</span>
-            </button>
           </div>
         </div>
 
         <div id="people-grid" class="people-grid"></div>
+
+        <div id="member-lookup-panel" class="lookup-panel" aria-labelledby="lookup-heading">
+          <div class="lookup-toolbar">
+            <div class="lookup-copy">
+              <h3 id="lookup-heading" class="lookup-title" data-i18n-en="Find a Member Pass" data-i18n-ar="البحث عن بطاقة عضو">Find a Member Pass</h3>
+              <p id="lookup-count-copy" class="lookup-meta tnum"></p>
+            </div>
+
+            <div class="lookup-controls">
+              <label for="member-search-input" class="sr-only" data-i18n-en="Search member by name" data-i18n-ar="ابحث عن عضو بالاسم">Search member by name</label>
+              <input
+                type="search"
+                id="member-search-input"
+                class="lookup-input"
+                placeholder="Search member by name..."
+                data-i18n-placeholder-en="Search member by name..."
+                data-i18n-placeholder-ar="ابحث عن عضو بالاسم..."
+                autocomplete="off"
+              >
+              <button type="button" id="toggle-roster-btn" class="btn btn-outline btn-sm" aria-expanded="false" aria-controls="roster-results-wrap">
+                Browse Full Roster
+              </button>
+            </div>
+          </div>
+
+          <div id="roster-results-wrap" class="roster-results-wrap" hidden>
+            <div id="roster-results-grid" class="roster-grid"></div>
+          </div>
+        </div>
       </div>
     </section>
 
